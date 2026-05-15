@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PhishGuard AI</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: radial-gradient(circle at top, #0b1220, #05070d);
+    color: #e6f1ff;
+}
+
+header {
+    text-align: center;
+    padding: 25px;
+    font-size: 26px;
+    font-weight: bold;
+    background: linear-gradient(90deg, #ff416c, #ff4b2b);
+}
+
+.container {
+    max-width: 900px;
+    margin: auto;
+    padding: 20px;
+}
+
+.card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    backdrop-filter: blur(10px);
+}
+
+textarea {
+    width: 100%;
+    height: 140px;
+    padding: 12px;
+    border-radius: 10px;
+    border: none;
+    outline: none;
+    font-size: 14px;
+}
+
+button {
+    margin-top: 10px;
+    padding: 12px 16px;
+    border: none;
+    border-radius: 8px;
+    background: #ff416c;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #ff4b2b;
+}
+
+.result {
+    font-size: 18px;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+.safe {
+    color: #4dff88;
+}
+
+.phishing {
+    color: #ff4d4d;
+}
+
+.badge {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    margin-top: 10px;
+}
+
+.safe-bg {
+    background: rgba(77,255,136,0.2);
+}
+
+.phish-bg {
+    background: rgba(255,77,77,0.2);
+}
+
+ul {
+    font-size: 13px;
+    opacity: 0.8;
+}
+</style>
+</head>
+
+<body>
+
+<header>🛡️ PhishGuard AI – Email Threat Detector</header>
+
+<div class="container">
+
+    <div class="card">
+        <h3>Paste Email Content</h3>
+        <textarea id="email" placeholder="Paste email content here..."></textarea>
+        <button onclick="analyze()">Analyze Email</button>
+
+        <div id="output" class="result"></div>
+    </div>
+
+    <div class="card">
+        <h3>Detected Signals</h3>
+        <ul id="signals"></ul>
+    </div>
+
+    <div class="card">
+        <h3>How it Works</h3>
+        <p>
+            This project simulates a Machine Learning phishing detection system using:
+        </p>
+        <ul>
+            <li>URL pattern detection</li>
+            <li>Phishing keyword scoring</li>
+            <li>Risk scoring engine</li>
+            <li>ML-style classification logic</li>
+        </ul>
+    </div>
+
+</div>
+
+<script>
+function analyze() {
+    const text = document.getElementById("email").value.toLowerCase();
+    const output = document.getElementById("output");
+    const signals = document.getElementById("signals");
+
+    signals.innerHTML = "";
+
+    let score = 0;
+    let reasons = [];
+
+    // URL detection
+    let urlCount = (text.match(/http|www\./g) || []).length;
+    if (urlCount > 0) {
+        score += 40;
+        reasons.push("Contains suspicious URL links");
+    }
+
+    // phishing keywords
+    const keywords = [
+        "urgent", "verify", "password", "bank", "suspended",
+        "click now", "login", "account", "win", "free"
+    ];
+
+    keywords.forEach(k => {
+        if (text.includes(k)) {
+            score += 10;
+            reasons.push("Contains keyword: " + k);
+        }
+    });
+
+    // scoring logic
+    let result = "SAFE";
+    let className = "safe";
+    let badgeClass = "safe-bg";
+
+    if (score >= 50) {
+        result = "PHISHING DETECTED";
+        className = "phishing";
+        badgeClass = "phish-bg";
+    }
+
+    output.innerHTML = `
+        <div class="${className}">
+            Result: ${result}
+        </div>
+        <div class="badge ${badgeClass}">
+            Risk Score: ${score}/100
+        </div>
+    `;
+
+    reasons.forEach(r => {
+        let li = document.createElement("li");
+        li.textContent = r;
+        signals.appendChild(li);
+    });
+
+    if (reasons.length === 0) {
+        signals.innerHTML = "<li>No suspicious patterns detected</li>";
+    }
+}
+</script>
+
+</body>
+</html>
